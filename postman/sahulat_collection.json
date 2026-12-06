@@ -1,0 +1,272 @@
+{
+  "info": {
+    "name": "Sahulat Platform API Collection",
+    "_postman_id": "a09f07bf-7d43-46b8-b063-sahulat-2026",
+    "description": "Postman v2.1 collection covering Auth, Providers, Bookings, Smart Polling, Chat, Wallet Idempotency, and Admin Analytics/Exports.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:3000/api" },
+    { "key": "token", "value": "" },
+    { "key": "bookingId", "value": "" },
+    { "key": "providerId", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/login",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"ayesha@sahulat.pk\",\n  \"password\": \"SahulatDemo2026!\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Register Customer",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/auth/register",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Usman Tariq\",\n  \"email\": \"usman@example.pk\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"customer\",\n  \"area\": \"Gulberg III, Lahore\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Current User",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/auth/me"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Providers & Services",
+      "item": [
+        {
+          "name": "List Services",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/providers/services?category=Home%20Services"
+          }
+        },
+        {
+          "name": "Get Provider Availability",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/providers/{{providerId}}/availability"
+          }
+        },
+        {
+          "name": "Create Availability Slot (Provider)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/providers/me/availability",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"date\": \"2026-12-10\",\n  \"startTime\": \"10:00\",\n  \"endTime\": \"11:30\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Bookings & Public QR Tracking",
+      "item": [
+        {
+          "name": "Create Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "book-{{$guid}}" }
+            ],
+            "url": "{{baseUrl}}/bookings",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"serviceId\": \"REPLACE_SERVICE_ID\",\n  \"scheduledDate\": \"2026-12-12\",\n  \"scheduledTime\": \"14:00\",\n  \"address\": \"House 22, Block C, Gulberg III, Lahore\",\n  \"payWithWallet\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Update Booking Status",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/status",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"Accepted\",\n  \"note\": \"Confirmed by specialist\"\n}"
+            }
+          }
+        },
+        {
+          "name": "Get Receipt with QR Code",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/bookings/{{bookingId}}/receipt"
+          }
+        },
+        {
+          "name": "Public Tracking (No Auth)",
+          "request": {
+            "method": "GET",
+            "url": "{{baseUrl}}/bookings/track/SH-2026-0001"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Smart Polling & Chat",
+      "item": [
+        {
+          "name": "Incremental Smart Poll",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/poll?since=2026-12-01T00:00:00.000Z"
+          }
+        },
+        {
+          "name": "Get Booking Chat Messages",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/chat/{{bookingId}}"
+          }
+        },
+        {
+          "name": "Send Chat Message",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/chat/{{bookingId}}",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"body\": \"Please ring the bell upon arrival.\"\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sahulat Wallet (Idempotency)",
+      "item": [
+        {
+          "name": "Get Wallet Balance & Ledger",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/wallet"
+          }
+        },
+        {
+          "name": "Top Up Wallet (Idempotent)",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Idempotency-Key", "value": "topup-demo-001" }
+            ],
+            "url": "{{baseUrl}}/wallet/topup",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"amount\": 2500\n}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Admin Console & Exports",
+      "item": [
+        {
+          "name": "Get Marketplace Analytics",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/analytics"
+          }
+        },
+        {
+          "name": "Create User / Provider / Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Authorization", "value": "Bearer {{token}}" },
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "url": "{{baseUrl}}/admin/users",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bilal Qureshi\",\n  \"email\": \"bilal@sahulat.pk\",\n  \"password\": \"StrongPass123\",\n  \"role\": \"provider\",\n  \"area\": \"Gulberg III, Lahore\",\n  \"businessName\": \"Lahore Prime Care\",\n  \"preVerifyProvider\": true\n}"
+            }
+          }
+        },
+        {
+          "name": "Environment Readiness Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/env-status"
+          }
+        },
+        {
+          "name": "Export Bookings CSV",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/reports/csv"
+          }
+        },
+        {
+          "name": "Export Bookings PDF",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{token}}" }],
+            "url": "{{baseUrl}}/admin/reports/pdf"
+          }
+        }
+      ]
+    },
+    {
+      "name": "Sahulat AI Concierge",
+      "item": [
+        {
+          "name": "Ask Bilingual AI Concierge",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": "{{baseUrl}}/ai/chat",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"message\": \"AC repair cost in Gulberg Lahore?\",\n  \"lang\": \"en\",\n  \"history\": []\n}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}
